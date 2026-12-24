@@ -1,107 +1,87 @@
-#define _CRT_SECURE_NO_WARNINGS
+﻿#define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 #include <locale.h>
 
-struct Date {
-    int day;
-    int month;
-    int year;
+struct Date
+{
+    int d, m, y;
 };
 
-struct Employee {
-    char surname[100];
+struct Employee
+{
+    char fam[100];
     char name[100];
-    char patronymic[100];
-    char position[100];
+    char otch[100];
+    char post[200];
     double salary;
-    struct Date birth_date;
+    struct Date birth;
 };
 
-int read_employee(struct Employee *employee, int number) {
-    printf("\nСотрудник %d\n", number);
-    printf("Введите фамилию: ");
-    if (scanf(" %99[^\n]", employee->surname) != 1) {
+int writefile(const char *fname, const struct Employee s[], int n)
+{
+    FILE *f = fopen(fname, "w");
+    if (f == NULL)
         return 0;
-    }
-    printf("Введите имя: ");
-    if (scanf(" %99[^\n]", employee->name) != 1) {
-        return 0;
-    }
-    printf("Введите отчество: ");
-    if (scanf(" %99[^\n]", employee->patronymic) != 1) {
-        return 0;
-    }
-    printf("Введите должность: ");
-    if (scanf(" %99[^\n]", employee->position) != 1) {
-        return 0;
-    }
-    printf("Введите зарплату: ");
-    if (scanf("%lf", &employee->salary) != 1 || employee->salary < 0) {
-        printf("Некорректная зарплата.\n");
-        return 0;
-    }
-    printf("Введите дату рождения (ДД.ММ.ГГГГ): ");
-    if (scanf("%d.%d.%d", &employee->birth_date.day,
-        &employee->birth_date.month, &employee->birth_date.year) != 3 ||
-        employee->birth_date.day < 1 || employee->birth_date.day > 31 ||
-        employee->birth_date.month < 1 || employee->birth_date.month > 12 ||
-        employee->birth_date.year < 1) {
-        printf("Некорректная дата рождения.\n");
-        return 0;
-    }
 
-    return 1;
-}
-
-int writefile(const char *filename, const struct Employee employees[], int count) {
-    FILE *out;
-    const struct Employee *employee;
-    int i;
-    int success = 1;
-
-    out = fopen(filename, "w");
-    if (out == NULL) {
-        return 0;
-    }
-
-    for (i = 0; i < count; i++) {
-        employee = &employees[i];
-        if (fprintf(out, "%s\t%s\t%s\t%s\t%.2f\t%02d.%02d.%04d\n",
-            employee->surname, employee->name, employee->patronymic,
-            employee->position, employee->salary, employee->birth_date.day,
-            employee->birth_date.month, employee->birth_date.year) < 0) {
-            success = 0;
-            break;
+    for (int i = 0; i < n; i++)
+    {
+        if (fprintf(f, "%s %s %s %s %.2f %02d.%02d.%04d\n",
+                    s[i].fam, s[i].name, s[i].otch, s[i].post,
+                    s[i].salary, s[i].birth.d, s[i].birth.m, s[i].birth.y) < 0)
+        {
+            fclose(f);
+            return 0;
         }
     }
 
-    return fclose(out) != EOF && success;
+    return fclose(f) == 0;
 }
 
-int main() {
-    struct Employee employees[100];
-    int count;
-    int i;
+int main(void)
+{
+    setlocale(LC_ALL, "");
+    struct Employee s[100];
+    int n;
 
-    setlocale(LC_CTYPE, "");
-
-    printf("Введите количество сотрудников (от 1 до 100): ");
-    if (scanf("%d", &count) != 1 || count < 1 || count > 100) {
-        printf("Некорректное количество сотрудников.\n");
+    printf("Введите количество сотрудников (1-100): ");
+    if (scanf("%d", &n) != 1 || n < 1 || n > 100)
+    {
+        puts("Ошибка: введите число от 1 до 100.");
         return 1;
     }
 
-    for (i = 0; i < count; i++) {
-        if (!read_employee(&employees[i], i + 1)) {
+    for (int i = 0; i < n; i++)
+    {
+        printf("\nСотрудник %d\n", i + 1);
+        printf("Введите фамилию, имя и отчество: ");
+        if (scanf("%99s %99s %99s", s[i].fam, s[i].name, s[i].otch) != 3)
             return 1;
+
+        printf("Введите должность: ");
+        if (scanf(" %199[^\n]", s[i].post) != 1)
+            return 1;
+
+        for (int j = 0; s[i].post[j] != '\0'; j++)
+        {
+            if (s[i].post[j] == ' ' || s[i].post[j] == '\t')
+                s[i].post[j] = '_';
         }
+
+        printf("Введите зарплату: ");
+        if (scanf("%lf", &s[i].salary) != 1 || s[i].salary < 0)
+            return 1;
+
+        printf("Введите дату рождения (ДД.ММ.ГГГГ): ");
+        if (scanf("%d.%d.%d", &s[i].birth.d, &s[i].birth.m, &s[i].birth.y) != 3)
+            return 1;
     }
 
-    if (!writefile("employees.txt", employees, count)) {
-        printf("Не удалось записать employees.txt.\n");
+    if (!writefile("employees.txt", s, n))
+    {
+        puts("Ошибка записи в файл.");
         return 1;
     }
 
-    printf("Данные записаны в employees.txt.\n");
+    puts("Данные записаны в employees.txt");
     return 0;
 }
