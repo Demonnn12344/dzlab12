@@ -17,25 +17,7 @@ struct Employee
     struct Date birth;
 };
 
-int writefile(const char *fname, const struct Employee s[], int n)
-{
-    FILE *f = fopen(fname, "w");
-    if (f == NULL)
-        return 0;
-
-    for (int i = 0; i < n; i++)
-    {
-        if (fprintf(f, "%s %s %s %s %.2f %02d.%02d.%04d\n",
-                    s[i].fam, s[i].name, s[i].otch, s[i].post,
-                    s[i].salary, s[i].birth.d, s[i].birth.m, s[i].birth.y) < 0)
-        {
-            fclose(f);
-            return 0;
-        }
-    }
-
-    return fclose(f) == 0;
-}
+int writefile(const char *fname, const struct Employee s[], int n);
 
 int main(void)
 {
@@ -84,4 +66,24 @@ int main(void)
 
     puts("Данные записаны в employees.txt");
     return 0;
+}
+
+int writefile(const char *fname, const struct Employee s[], int n)
+{
+    FILE *f = fopen(fname, "w");
+    if (f == NULL)
+        return 0;
+
+    for (int i = 0; i < n; i++)
+    {
+        if (fprintf(f, "%s %s %s %s %.2f %02d.%02d.%04d\n",
+                    s[i].fam, s[i].name, s[i].otch, s[i].post,
+                    s[i].salary, s[i].birth.d, s[i].birth.m, s[i].birth.y) < 0)
+        {
+            fclose(f);
+            return 0;
+        }
+    }
+
+    return fclose(f) == 0;
 }

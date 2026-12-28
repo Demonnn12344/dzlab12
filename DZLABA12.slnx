@@ -1,0 +1,9 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Employee/Employee.vcxproj" Id="6525ddc7-314e-4db3-b765-d40a3642c9cf" />
+  <Project Path="Number/Number.vcxproj" Id="6f44198e-7c12-43d6-aa13-f65afeb3702f" />
+  <Project Path="Table/Table.vcxproj" Id="6f7656d4-84ed-4b00-844f-af4570b90ea4" />
+</Solution>

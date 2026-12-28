@@ -1,12 +1,10 @@
-#define _CRT_SECURE_NO_WARNINGS
+﻿#define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 #include <math.h>
 
-double function(double x) {
-    return x * x; /* Пример. Здесь нужна формула из работы 8. */
-}
+double function(double x);
 
-int main() {
+int main(void) {
     double start;
     double end;
     double step;
@@ -62,4 +60,8 @@ int main() {
 
     printf("Таблица записана в temp.txt.\n");
     return 0;
+}
+
+double function(double x) {
+    return x * x; /* Пример. Здесь нужна формула из работы 8. */
 }
